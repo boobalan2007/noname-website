@@ -167,10 +167,12 @@
 
   /* FOUNDER */
   .founder{padding:100px 0;}
+  .founder-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:24px;}
   .founder-card{
-    display:flex;align-items:center;gap:40px;padding:48px;border:1px solid var(--line);
+    display:flex;align-items:center;gap:32px;padding:40px;border:1px solid var(--line);
     background:var(--paper-2);
   }
+  @media(max-width:800px){.founder-grid{grid-template-columns:1fr;}}
   .avatar{
     width:88px;height:88px;border-radius:50%;background:var(--redact);color:var(--paper);
     display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;
@@ -311,18 +313,32 @@
 <section class="founder">
   <div class="wrap">
     <div class="section-head reveal">
-      <div class="label">Founder</div>
+      <div class="label">Founders</div>
       <h2>Behind Noname.</h2>
     </div>
-    <div class="founder-card reveal">
-      <div class="avatar">BK</div>
-      <div class="founder-info">
-        <h3>Boobalan K</h3>
-        <div class="role">Founder — Noname</div>
-        <p class="quote">Learning is building.</p>
-        <div class="social-links">
-          <a href="https://github.com/boobalan-k" target="_blank" rel="noopener">GitHub ↗</a>
-          <a href="https://www.linkedin.com/in/boobalan6/" target="_blank" rel="noopener">LinkedIn ↗</a>
+    <div class="founder-grid">
+      <div class="founder-card reveal">
+        <div class="avatar">BK</div>
+        <div class="founder-info">
+          <h3>Boobalan K</h3>
+          <div class="role">Founder — Noname</div>
+          <p class="quote">Learning is building.</p>
+          <div class="social-links">
+            <a href="https://github.com/boobalan-k" target="_blank" rel="noopener">GitHub ↗</a>
+            <a href="https://linkedin.com/in/boobalan-k" target="_blank" rel="noopener">LinkedIn ↗</a>
+          </div>
+        </div>
+      </div>
+      <div class="founder-card reveal">
+        <div class="avatar">NK</div>
+        <div class="founder-info">
+          <h3>Nitish Kumar</h3>
+          <div class="role">Co-founder — Noname</div>
+          <p class="quote">Code speaks louder than pitches.</p>
+          <div class="social-links">
+            <a href="#" target="_blank" rel="noopener">GitHub ↗</a>
+            <a href="#" target="_blank" rel="noopener">LinkedIn ↗</a>
+          </div>
         </div>
       </div>
     </div>
