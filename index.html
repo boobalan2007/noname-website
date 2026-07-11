@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Noname — AI &amp; web, unlabeled</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230A0C0B'/%3E%3Ctext x='32' y='38' font-family='Arial, sans-serif' font-weight='800' font-size='21' letter-spacing='-1' fill='%2376B900' text-anchor='middle'%3ENON%3C/text%3E%3Cline x1='10' y1='47' x2='38' y2='47' stroke='%2376B900' stroke-width='4' stroke-linecap='round'/%3E%3Cpolygon points='36,43 49,47 36,51' fill='%2376B900'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Luckiest+Guy&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#0A0C0B;
+    --paper-2:#141715;
+    --ink:#EAF2EC;
+    --ink-soft:#C6D0C9;
+    --muted:#7C8983;
+    --redact:#76B900;
+    --indigo:#76B900;
+    --line:rgba(234,242,236,0.14);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    line-height:1.6;
+    overflow-x:hidden;
+  }
+  h1,h2,h3{font-family:'Space Grotesk',sans-serif;font-weight:700;letter-spacing:-0.02em;}
+  .mono{font-family:'IBM Plex Mono',monospace;}
+  a{color:inherit;}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 32px;}
+
+  /* NAV */
+  nav{
+    position:sticky;top:0;z-index:50;
+    background:var(--paper);
+    border-bottom:1px solid var(--line);
+  }
+  nav .wrap{display:flex;align-items:center;justify-content:space-between;height:76px;}
+  .logo{display:flex;align-items:center;gap:12px;}
+  .wordmark{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:22px;color:var(--ink);display:flex;align-items:baseline;letter-spacing:0.01em;}
+  .non-wrap{position:relative;display:inline-block;padding-bottom:7px;color:var(--redact);}
+  .vel-underline{position:absolute;left:0;bottom:-1px;width:100%;height:11px;transition:transform .35s cubic-bezier(.34,1.56,.64,1);}
+  .logo:hover .vel-underline{transform:translateX(4px);}
+  .logo .tag{
+    font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:400;
+    background:var(--ink);color:var(--paper);padding:2px 7px;border-radius:2px;letter-spacing:0.04em;
+  }
+
+  /* REVEAL ON SCROLL */
+  .reveal{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.6,.2,1);}
+  .reveal.in{opacity:1;transform:translateY(0);}
+
+  /* MARQUEE */
+  .marquee{
+    background:var(--redact);color:var(--paper);overflow:hidden;padding:22px 0;
+  }
+  .marquee-track{display:flex;width:max-content;animation:scroll 22s linear infinite;}
+  .marquee-track span{
+    font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:28px;
+    padding:0 28px;white-space:nowrap;display:flex;align-items:center;gap:28px;
+  }
+  .marquee-track span::after{content:'';width:9px;height:9px;background:var(--paper);display:inline-block;flex-shrink:0;border-radius:50%;}
+  @keyframes scroll{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+  @media(prefers-reduced-motion:reduce){.marquee-track{animation:none;}.reveal{opacity:1;transform:none;}}
+  nav ul{display:flex;gap:36px;list-style:none;}
+  nav ul li a{
+    font-family:'IBM Plex Mono',monospace;font-size:13px;text-decoration:none;color:var(--ink-soft);
+    text-transform:lowercase;transition:color .2s;
+  }
+  nav ul li a:hover{color:var(--ink);}
+  .nav-cta{
+    font-family:'IBM Plex Mono',monospace;font-size:13px;text-decoration:none;
+    border:1px solid var(--ink);padding:8px 16px;border-radius:2px;transition:all .2s;
+  }
+  .nav-cta:hover{background:var(--ink);color:var(--paper);}
+  @media(max-width:720px){nav ul{display:none;}}
+
+  /* HERO */
+  .hero{padding:120px 0 100px;position:relative;overflow:hidden;}
+  #matrix-rain{
+    position:fixed;inset:0;z-index:-1;width:100%;height:100%;opacity:0.75;
+  }
+  .non-watermark{
+    position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:0;
+    font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:min(30vw,360px);
+    color:var(--redact);opacity:0.22;letter-spacing:0.02em;white-space:nowrap;pointer-events:none;
+  }
+  .hero .wrap{position:relative;z-index:1;}
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--muted);
+    text-transform:uppercase;letter-spacing:0.12em;margin-bottom:24px;display:flex;align-items:center;gap:10px;
+  }
+  .eyebrow::before{content:'';width:8px;height:8px;background:var(--redact);display:inline-block;}
+  .hero h1{
+    font-size:clamp(40px,7vw,84px);line-height:0.98;margin-bottom:32px;max-width:920px;
+  }
+  .bar{
+    position:relative;display:inline-block;color:transparent;
+  }
+  .bar::before{
+    content:'';position:absolute;inset:0;background:var(--ink);
+    transform-origin:left;animation:reveal 1.4s cubic-bezier(.65,0,.35,1) forwards;
+    animation-delay:var(--d,0s);
+  }
+  .bar.done{color:var(--redact);}
+  .bar.done::before{transform:scaleX(0);}
+  @keyframes reveal{
+    0%{transform:scaleX(1);}
+    55%{transform:scaleX(1);}
+    100%{transform:scaleX(0);}
+  }
+  .hero p.sub{font-size:18px;color:var(--ink-soft);max-width:520px;margin-bottom:40px;}
+  .cta-row{display:flex;gap:16px;flex-wrap:wrap;}
+  .btn{
+    font-family:'IBM Plex Mono',monospace;font-size:14px;padding:14px 26px;border-radius:2px;
+    text-decoration:none;transition:all .2s;display:inline-block;
+  }
+  .btn-primary{background:var(--ink);color:var(--paper);}
+  .btn-primary:hover{background:var(--indigo);}
+  .btn-ghost{border:1px solid var(--ink);color:var(--ink);}
+  .btn-ghost:hover{background:var(--ink);color:var(--paper);}
+
+  .stamp{
+    position:absolute;top:110px;right:32px;z-index:1;
+    font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted);
+    border:1px solid var(--line);padding:10px 14px;transform:rotate(3deg);
+    text-transform:uppercase;letter-spacing:0.08em;
+  }
+  @media(max-width:800px){.stamp{display:none;}}
+
+  /* MANIFESTO */
+  .manifesto{padding:80px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--paper-2);}
+  .manifesto .wrap{display:grid;grid-template-columns:1fr 2fr;gap:60px;align-items:start;}
+  .manifesto .label{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;}
+  .manifesto p{font-size:22px;font-family:'Space Grotesk',sans-serif;font-weight:500;line-height:1.45;}
+  .manifesto p span{background:linear-gradient(90deg,var(--redact) 0%,var(--redact) 50%,#E24B4A 50%,#E24B4A 100%);background-size:100% 45%;background-position:0 88%;background-repeat:no-repeat;padding:0 2px;color:var(--paper);}
+  @media(max-width:720px){.manifesto .wrap{grid-template-columns:1fr;gap:20px;}}
+
+  /* SERVICES */
+  .services{padding:100px 0;}
+  .section-head{margin-bottom:56px;max-width:600px;}
+  .section-head .label{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:14px;}
+  .section-head h2{font-size:clamp(28px,4vw,42px);}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);}
+  .card{background:var(--paper);padding:36px 28px;transition:background .2s,transform .3s;}
+  .card:hover{background:var(--paper-2);transform:translateY(-6px);}
+  .card .file{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted);margin-bottom:20px;}
+  .card h3{font-size:20px;margin-bottom:12px;}
+  .card p{font-size:14.5px;color:var(--ink-soft);}
+  @media(max-width:800px){.grid{grid-template-columns:1fr;}}
+
+  /* PROCESS */
+  .process{padding:100px 0;border-top:1px solid var(--line);background:var(--paper-2);}
+  .steps{display:flex;flex-direction:column;}
+  .step{
+    display:grid;grid-template-columns:100px 1fr;gap:24px;padding:28px 0;border-bottom:1px solid var(--line);
+  }
+  .step:first-child{border-top:1px solid var(--line);}
+  .step .num{font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--muted);padding-top:4px;}
+  .step h3{font-size:19px;margin-bottom:6px;}
+  .step p{font-size:14.5px;color:var(--ink-soft);max-width:560px;}
+  @media(max-width:600px){.step{grid-template-columns:1fr;gap:8px;}}
+
+  /* FOUNDER */
+  .founder{padding:100px 0;}
+  .founder-card{
+    display:flex;align-items:center;gap:40px;padding:48px;border:1px solid var(--line);
+    background:var(--paper-2);
+  }
+  .avatar{
+    width:88px;height:88px;border-radius:50%;background:var(--redact);color:var(--paper);
+    display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;
+    font-weight:700;font-size:28px;flex-shrink:0;
+  }
+  .founder-info h3{font-size:24px;margin-bottom:4px;}
+  .founder-info .role{font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--muted);margin-bottom:18px;}
+  .founder-info .quote{font-family:'Space Grotesk',sans-serif;font-size:19px;font-weight:500;color:var(--ink-soft);margin-bottom:22px;}
+  .founder-info .quote::before{content:'"';color:var(--redact);}
+  .founder-info .quote::after{content:'"';color:var(--redact);}
+  .social-links{display:flex;gap:14px;}
+  .social-links a{
+    font-family:'IBM Plex Mono',monospace;font-size:13px;text-decoration:none;color:var(--ink);
+    border:1px solid var(--ink);padding:8px 16px;border-radius:2px;transition:all .2s;display:inline-flex;align-items:center;gap:6px;
+  }
+  .social-links a:hover{background:var(--redact);border-color:var(--redact);color:var(--paper);}
+  @media(max-width:640px){.founder-card{flex-direction:column;text-align:center;padding:36px 28px;}.social-links{justify-content:center;}}
+
+  /* CONTACT */
+  .contact{padding:110px 0;text-align:center;}
+  .contact h2{font-size:clamp(32px,5vw,56px);max-width:700px;margin:0 auto 20px;}
+  .contact p{color:var(--ink-soft);font-size:16px;max-width:460px;margin:0 auto 40px;}
+  .contact .cta-row{justify-content:center;}
+  .contact-email{
+    display:block;margin-top:28px;font-family:'IBM Plex Mono',monospace;font-size:15px;
+    color:var(--indigo);text-decoration:none;
+  }
+
+  footer{border-top:1px solid var(--line);padding:32px 0;}
+  footer .wrap{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;}
+  footer p{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--muted);}
+</style>
+</head>
+<body>
+
+<canvas id="matrix-rain" aria-hidden="true"></canvas>
+
+<nav>
+  <div class="wrap">
+    <div class="logo">
+      <span class="wordmark">
+        <span class="non-wrap">NON<svg class="vel-underline" viewBox="0 0 60 14" preserveAspectRatio="none" aria-hidden="true">
+          <line x1="0" y1="7" x2="42" y2="7" stroke="var(--redact)" stroke-width="2.5" stroke-linecap="round"/>
+          <polygon points="40,1 60,7 40,13" fill="var(--redact)"/>
+        </svg></span>ame
+      </span>
+      <span class="tag">agency</span>
+    </div>
+    <ul>
+      <li><a href="#work">what we build</a></li>
+      <li><a href="#process">how it works</a></li>
+      <li><a href="#contact">contact</a></li>
+    </ul>
+    <a class="nav-cta" href="#contact">start a project</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="non-watermark" aria-hidden="true">NON</div>
+  <div class="stamp">status: unlabeled</div>
+  <div class="wrap">
+    <p class="eyebrow">Chennai · web, data &amp; IT studio</p>
+    <h1>
+      We build the <span class="bar" style="--d:0.2s">website</span> and manage the
+      <span class="bar" style="--d:0.9s">data</span> behind it.
+    </h1>
+    <p class="sub">Noname builds websites for small businesses, manages and customises client data — student records, patient files, feedback — and places dedicated IT staff on your projects.</p>
+    <div class="cta-row">
+      <a class="btn btn-primary" href="#contact">Start a project</a>
+      <a class="btn btn-ghost" href="#work">See what we build</a>
+    </div>
+  </div>
+</section>
+
+<section class="manifesto">
+  <div class="wrap">
+    <div class="label reveal">Why "noname"</div>
+    <p class="reveal">No legacy, no baggage, <span>no bloated agency fees.</span> Just websites, data and IT staff that do the job, judged only by what they deliver.</p>
+  </div>
+</section>
+
+<div class="marquee">
+  <div class="marquee-track">
+    <span>build the future</span><span>data you can trust</span><span>no name, no ego</span>
+    <span>build the future</span><span>data you can trust</span><span>no name, no ego</span>
+  </div>
+</div>
+
+<section class="services" id="work">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="label">Services</div>
+      <h2>Three things we're good at.</h2>
+    </div>
+    <div class="grid">
+      <div class="card reveal">
+        <div class="file">file / 01</div>
+        <h3>Websites for small business</h3>
+        <p>Clean, working websites for gyms, food brands and small startups — built to bring in customers, not just look nice.</p>
+      </div>
+      <div class="card reveal">
+        <div class="file">file / 02</div>
+        <h3>Data management &amp; records</h3>
+        <p>We build, maintain and customise data systems for your business — student marks and attendance, hospital patient records, customer feedback tracking, and more.</p>
+      </div>
+      <div class="card reveal">
+        <div class="file">file / 03</div>
+        <h3>Dedicated IT staff</h3>
+        <p>Need developers for a project? We place IT staff who work only on your project, for as long as you need them.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="process" id="process">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="label">Process</div>
+      <h2>How a project runs.</h2>
+    </div>
+    <div class="steps">
+      <div class="step reveal">
+        <div class="num mono">01</div>
+        <div><h3>Understand the business</h3><p>A short call to figure out what you actually need — not what sounds impressive.</p></div>
+      </div>
+      <div class="step reveal">
+        <div class="num mono">02</div>
+        <div><h3>Build a working version</h3><p>You see a real, usable version early — not a slide deck of promises.</p></div>
+      </div>
+      <div class="step reveal">
+        <div class="num mono">03</div>
+        <div><h3>Launch and refine</h3><p>We ship it, watch how people use it, and tighten what needs tightening.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="founder">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="label">Founder</div>
+      <h2>Behind Noname.</h2>
+    </div>
+    <div class="founder-card reveal">
+      <div class="avatar">BK</div>
+      <div class="founder-info">
+        <h3>Boobalan K</h3>
+        <div class="role">Founder — Noname</div>
+        <p class="quote">Learning is building.</p>
+        <div class="social-links">
+          <a href="https://github.com/boobalan-k" target="_blank" rel="noopener">GitHub ↗</a>
+          <a href="https://linkedin.com/in/boobalan-k" target="_blank" rel="noopener">LinkedIn ↗</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="contact" id="contact">
+  <div class="wrap">
+    <h2 class="reveal">Have a business that needs this?</h2>
+    <p class="reveal">Tell us what you're building — a website, a data system, or a project that needs IT staff. We'll tell you honestly what it takes.</p>
+    <div class="cta-row">
+      <a class="btn btn-primary" href="mailto:hello@noname.studio">Start a project</a>
+    </div>
+    <a class="contact-email" href="mailto:hello@noname.studio">hello@noname.studio</a>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p>noname · Chennai, India</p>
+    <p>&copy; 2026 — built from scratch</p>
+  </div>
+</footer>
+
+<script>
+  const bars = document.querySelectorAll('.bar');
+  bars.forEach(b=>{
+    b.addEventListener('animationend', ()=> b.classList.add('done'));
+  });
+
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); }
+    });
+  }, {threshold:0.15});
+  document.querySelectorAll('.reveal').forEach(el=> io.observe(el));
+
+  const canvas = document.getElementById('matrix-rain');
+  const ctx = canvas.getContext('2d');
+  let cols, drops;
+  const fontSize = 15;
+  function setupRain(){
+    canvas.width = window.innerWidth;
+    canvas.height = document.body.scrollHeight;
+    cols = Math.floor(canvas.width / fontSize);
+    drops = new Array(cols).fill(0).map(()=> Math.random() * -100);
+  }
+  setupRain();
+  window.addEventListener('resize', setupRain);
+  function drawRain(){
+    ctx.fillStyle = 'rgba(10,12,11,0.08)';
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.fillStyle = '#76B900';
+    ctx.font = fontSize + 'px monospace';
+    for(let i=0;i<drops.length;i++){
+      const char = Math.random() > 0.5 ? '1' : '0';
+      ctx.fillText(char, i*fontSize, drops[i]*fontSize);
+      if(drops[i]*fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
+      drops[i]++;
+    }
+  }
+  setInterval(drawRain, 55);
+</script>
+
+</body>
+</html>
